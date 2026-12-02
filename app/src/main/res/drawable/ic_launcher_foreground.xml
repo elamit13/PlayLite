@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Clean modern play triangle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,33 L42,75 L76,54 Z" />
+    <!-- Accent teal sound wave bar -->
+    <path
+        android:fillColor="#00BFA6"
+        android:pathData="M33,42 L37,42 L37,66 L33,66 Z" />
+</vector>
