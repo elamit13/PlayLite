@@ -20,6 +20,28 @@ enum class AudioVisualizerStyle(val label: String) {
     LYRICS("Letras")
 }
 
+enum class NotificationPersistenceMode(
+    val title: String,
+    val shortLabel: String,
+    val description: String
+) {
+    KEEP_WHILE_APP_OPEN(
+        title = "Fija mientras la app esté abierta",
+        shortLabel = "Fija con app abierta",
+        description = "Nunca se cierra aunque pase mucho tiempo en pausa, siempre que la app siga abierta."
+    ),
+    ALWAYS_UNTIL_SWIPED(
+        title = "Siempre abierta hasta deslizarla",
+        shortLabel = "Siempre fija (al deslizar)",
+        description = "Permanece visible incluso si cierras la app. La única forma de cerrarla es deslizando la notificación como cualquier otra."
+    ),
+    STANDARD(
+        title = "Predeterminado (actual)",
+        shortLabel = "Predeterminado",
+        description = "Comportamiento estándar actual: se oculta tras un tiempo prolongado en pausa o al cerrar la app en pausa."
+    )
+}
+
 data class UserPlaylist(
     val id: String,
     val name: String,

@@ -121,7 +121,7 @@ class PlaybackManager(private val appContext: Context) {
                             error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS))
                 )
 
-            if (shouldAutoSwitchToDriveWeb && driveId != null) {
+            if (shouldAutoSwitchToDriveWeb) {
                 val mediaTitle = activePlayer?.currentMediaItem?.mediaMetadata?.title?.toString()
                     ?.takeIf { it.isNotBlank() }
                     ?: _uiState.value.title.ifBlank { "Google Drive" }

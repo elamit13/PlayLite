@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.playlite.player.player.AudioEffectsBridge
+import com.playlite.player.service.PlaybackService
 import com.playlite.player.ui.DriveWebPreviewScreen
 import com.playlite.player.ui.LibraryScreen
 import com.playlite.player.ui.MainViewModel
@@ -28,6 +29,7 @@ import com.playlite.player.ui.PlayerScreen
 import com.playlite.player.ui.components.AddToPlaylistDialog
 import com.playlite.player.ui.components.DriveLinkDialog
 import com.playlite.player.ui.components.EqualizerDialog
+import com.playlite.player.ui.components.NotificationSettingsDialog
 import com.playlite.player.ui.components.PrivacyAndLicensesDialog
 import com.playlite.player.ui.components.RecentsDialog
 import com.playlite.player.ui.components.SettingsMenuDialog
@@ -58,6 +60,7 @@ class MainActivity : ComponentActivity() {
                 val sleepTimerState by AudioEffectsBridge.sleepTimerState.collectAsStateWithLifecycle()
 
                 var showSettingsDialog by remember { mutableStateOf(false) }
+                var showNotificationSettingsDialog by remember { mutableStateOf(false) }
                 var showRecentsDialog by remember { mutableStateOf(false) }
                 var showPrivacyDialog by remember { mutableStateOf(false) }
                 var showEqDialog by remember { mutableStateOf(false) }
@@ -234,6 +237,7 @@ class MainActivity : ComponentActivity() {
                         recentCount = appState.recentItems.size,
                         eqEnabled = eqState.isAvailable && eqState.enabled,
                         sleepTimerState = sleepTimerState,
+                        notificationMode = appState.notificationPersistenceMode,
                         driveLinkCount = appState.savedDriveLinks.size,
                         onOpenRecents = { showRecentsDialog = true },
                         onOpenEqualizer = { showEqDialog = true },
@@ -241,6 +245,7 @@ class MainActivity : ComponentActivity() {
                             viewModel.refreshResumePositions()
                             showSleepDialog = true
                         },
+                        onOpenNotificationSettings = { showNotificationSettingsDialog = true },
                         onOpenDriveLinks = { showDriveDialog = true },
                         onOpenFilePicker = {
                             openDocumentLauncher.launch(arrayOf("video/*", "audio/*", "*/*"))
@@ -248,6 +253,14 @@ class MainActivity : ComponentActivity() {
                         onRefreshLibrary = viewModel::refreshLibrary,
                         onOpenPrivacyAbout = { showPrivacyDialog = true },
                         onDismiss = { showSettingsDialog = false }
+                    )
+                }
+
+                if (showNotificationSettingsDialog) {
+                    NotificationSettingsDialog(
+                        selectedMode = appState.notificationPersistenceMode,
+                        onSelectMode = viewModel::setNotificationPersistenceMode,
+                        onDismiss = { showNotificationSettingsDialog = false }
                     )
                 }
 
@@ -331,6 +344,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        PlaybackService.notifyAppOpened()
         syncPermissionsToViewModel()
         viewModel.refreshResumePositions()
     }

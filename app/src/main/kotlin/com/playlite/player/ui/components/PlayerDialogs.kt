@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.playlite.player.data.RecentMediaEntry
 import com.playlite.player.data.SavedDriveLink
 import com.playlite.player.model.FormatUtils
+import com.playlite.player.model.NotificationPersistenceMode
 import com.playlite.player.model.TrackOption
 import com.playlite.player.model.UserPlaylist
 import com.playlite.player.player.EqUiState
@@ -772,10 +773,12 @@ fun SettingsMenuDialog(
     recentCount: Int,
     eqEnabled: Boolean,
     sleepTimerState: SleepTimerState,
+    notificationMode: NotificationPersistenceMode,
     driveLinkCount: Int,
     onOpenRecents: () -> Unit,
     onOpenEqualizer: () -> Unit,
     onOpenSleepTimer: () -> Unit,
+    onOpenNotificationSettings: () -> Unit,
     onOpenDriveLinks: () -> Unit,
     onOpenFilePicker: () -> Unit,
     onRefreshLibrary: () -> Unit,
@@ -833,6 +836,16 @@ fun SettingsMenuDialog(
                         onOpenSleepTimer()
                     }
                 )
+                SettingsRowItem(
+                    icon = PlayLiteIcons.Notifications,
+                    title = "Notificación del reproductor",
+                    subtitle = notificationMode.shortLabel,
+                    highlight = notificationMode != NotificationPersistenceMode.STANDARD,
+                    onClick = {
+                        onDismiss()
+                        onOpenNotificationSettings()
+                    }
+                )
 
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
@@ -869,7 +882,7 @@ fun SettingsMenuDialog(
                 SettingsRowItem(
                     icon = PlayLiteIcons.Shield,
                     title = "Privacidad, seguridad y licencias",
-                    subtitle = "PlayLite v4.0.1 • Sin anuncios ni rastreadores",
+                    subtitle = "PlayLite v4.1.0 • Sin anuncios ni rastreadores",
                     onClick = {
                         onDismiss()
                         onOpenPrivacyAbout()
@@ -1006,6 +1019,74 @@ fun RecentsDialog(
 }
 
 @Composable
+fun NotificationSettingsDialog(
+    selectedMode: NotificationPersistenceMode,
+    onSelectMode: (NotificationPersistenceMode) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(PlayLiteIcons.Notifications, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text("Notificación del reproductor")
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Elige cómo se comporta el panel de reproducción en tus notificaciones:",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                NotificationPersistenceMode.entries.forEach { mode ->
+                    val isSelected = mode == selectedMode
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelectMode(mode) }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        RadioButton(
+                            selected = isSelected,
+                            onClick = { onSelectMode(mode) }
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = mode.title,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = mode.description,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = onDismiss) { Text("Listo") }
+        }
+    )
+}
+
+@Composable
 fun PrivacyAndLicensesDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1018,12 +1099,12 @@ fun PrivacyAndLicensesDialog(onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "PlayLite v4.0.1",
+                    text = "PlayLite v4.1.0",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "• Cero anuncios, cero analíticas y cero rastreadores.\n• Todos tus favoritos, listas, historial y posiciones se guardan únicamente en tu celular.\n• Conexiones cifradas HTTPS obligatorias y protección contra enlaces locales inseguros.\n• Sin permiso de micrófono ni cámara.",
+                    text = "• Cero anuncios, cero analíticas y cero rastreadores.\n• Todos tus favoritos, listas, historial y posiciones se guardan únicamente en tu celular.\n• Conexiones cifradas HTTPS obligatorias y protección contra enlaces locales inseguros.\n• Sin permiso de micrófono ni cámara.\n• Desarrollada íntegramente con Inteligencia Artificial (IA).",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

@@ -19,9 +19,11 @@ import com.playlite.player.model.LocalMedia
 import com.playlite.player.model.LrcLine
 import com.playlite.player.model.LrcParser
 import com.playlite.player.model.MediaKind
+import com.playlite.player.model.NotificationPersistenceMode
 import com.playlite.player.model.UserPlaylist
 import com.playlite.player.player.PlaybackManager
 import com.playlite.player.player.PlaybackUiState
+import com.playlite.player.service.PlaybackService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -83,6 +85,8 @@ data class AppUiState(
     val resumePositions: Map<String, Long> = emptyMap(),
     // Sleep timer default custom minutes
     val lastSleepMinutes: Int = 30,
+    // Media notification persistence behavior
+    val notificationPersistenceMode: NotificationPersistenceMode = NotificationPersistenceMode.STANDARD,
     // Recently played history (moved inside Settings menu for clean top bar)
     val recentItems: List<RecentMediaEntry> = emptyList(),
     // Google Drive synced sources & folder breadcrumb stack
@@ -121,6 +125,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             visualizerStyle = userPrefs.getVisualizerStyle(),
             resumePositions = userPrefs.getResumePositions(),
             lastSleepMinutes = userPrefs.getLastSleepTimerMinutes(),
+            notificationPersistenceMode = userPrefs.getNotificationPersistenceMode(),
             recentItems = userPrefs.getRecents(),
             savedDriveLinks = userPrefs.getSavedDriveLinks(),
             syncedDriveCaches = userPrefs.getSyncedDriveCaches()
@@ -811,6 +816,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearDriveError() {
         _appState.update { it.copy(driveError = null) }
+    }
+
+    fun setNotificationPersistenceMode(mode: NotificationPersistenceMode) {
+        userPrefs.saveNotificationPersistenceMode(mode)
+        _appState.update { it.copy(notificationPersistenceMode = mode) }
+        PlaybackService.notifyModeChanged(mode)
     }
 
     override fun onCleared() {

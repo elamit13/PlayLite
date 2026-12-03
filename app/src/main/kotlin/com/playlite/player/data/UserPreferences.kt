@@ -7,6 +7,7 @@ import com.playlite.player.model.AudioVisualizerStyle
 import com.playlite.player.model.FolderViewMode
 import com.playlite.player.model.LocalMedia
 import com.playlite.player.model.MediaKind
+import com.playlite.player.model.NotificationPersistenceMode
 import com.playlite.player.model.UserPlaylist
 import org.json.JSONArray
 import org.json.JSONObject
@@ -51,6 +52,7 @@ class UserPreferences(context: Context) {
         private const val KEY_DRIVE_LINKS_JSON = "saved_drive_links_json"
         private const val KEY_DRIVE_SYNC_CACHE_JSON = "synced_drive_cache_json"
         private const val KEY_RECENTS_JSON = "recent_media_json"
+        private const val KEY_NOTIFICATION_MODE = "notification_persistence_mode"
         private const val MAX_RESUME_ENTRIES = 200
         private const val MAX_DRIVE_LINKS = 40
         private const val MAX_RECENTS = 30
@@ -154,6 +156,18 @@ class UserPreferences(context: Context) {
 
     fun saveVisualizerStyle(style: AudioVisualizerStyle) {
         prefs.edit().putString(KEY_VISUALIZER_STYLE, style.name).apply()
+    }
+
+    // --- Media Notification Persistence Mode ---
+
+    fun getNotificationPersistenceMode(): NotificationPersistenceMode {
+        val raw = prefs.getString(KEY_NOTIFICATION_MODE, NotificationPersistenceMode.STANDARD.name)
+        return NotificationPersistenceMode.entries.firstOrNull { it.name == raw }
+            ?: NotificationPersistenceMode.STANDARD
+    }
+
+    fun saveNotificationPersistenceMode(mode: NotificationPersistenceMode) {
+        prefs.edit().putString(KEY_NOTIFICATION_MODE, mode.name).apply()
     }
 
     // --- Resume Positions (videos & long podcasts/audios, cached in memory for O(1) reads) ---
